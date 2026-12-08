@@ -78,6 +78,13 @@ async function main() {
       execFileSync('git', ['clone', '--depth', '1', 'https://github.com/anuraghazra/github-readme-stats.git', renderer], { stdio: 'inherit' });
       execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['ci', '--omit=dev', '--ignore-scripts'], { cwd: renderer, stdio: 'inherit', shell: process.platform === 'win32' });
     }
+    const { default: axios } = await import(pathToFileURL(join(renderer, 'node_modules/axios/index.js')));
+    axios.interceptors.response.use(response => {
+      if (response.data?.errors?.length) {
+        console.error('Renderer GitHub API errors:', JSON.stringify(response.data.errors.map(e => ({ type: e.type, message: e.message, path: e.path }))));
+      }
+      return response;
+    });
     // OEguard runs first: any failure stops the entire generation immediately.
     for (const [name, api] of [['pin-oeguard', 'pin'], ['pin-calorie', 'pin'], ['stats', 'index'], ['top-langs', 'top-langs']]) {
       try {
