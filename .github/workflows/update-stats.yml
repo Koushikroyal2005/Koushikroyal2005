@@ -1,0 +1,47 @@
+name: Update profile cards
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-profile-cards
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+      - name: Install SVG validator
+        run: npm ci --prefix scripts --ignore-scripts
+      - name: Generate cards
+        id: generate
+        env:
+          PAT_1: ${{ secrets.STATS_TOKEN || github.token }}
+        run: node scripts/generate-cards.mjs
+      - name: Validate all saved cards
+        if: ${{ always() && steps.generate.outcome != 'skipped' }}
+        run: node scripts/generate-cards.mjs --validate-only
+      - name: Commit valid updates
+        if: ${{ success() }}
+        run: |
+          git add -- assets/stats.svg assets/top-langs.svg assets/pin-oeguard.svg assets/pin-calorie.svg assets/streak.svg assets/activity-graph.svg
+          if git diff --cached --quiet; then
+            echo "Cards unchanged"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh profile cards'
+          git push

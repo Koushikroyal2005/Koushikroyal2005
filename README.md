@@ -102,11 +102,11 @@ Delivery    : Spec-driven development with reviews before every merge
 <div align="center">
 
 <a href="https://github.com/koushikroyal2005/OEguard">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=koushikroyal2005&repo=OEguard&bg_color=0D1117&border_color=30363D&border_radius=8&title_color=58A6FF&icon_color=58A6FF&text_color=C9D1D9&show_owner=false" alt="OEguard" />
+  <img src="./assets/pin-oeguard.svg" alt="OEguard" />
 </a>
 &nbsp;&nbsp;
 <a href="https://github.com/koushikroyal2005/PersonalCalorieTracker">
-  <img src="https://github-readme-stats.vercel.app/api/pin/?username=koushikroyal2005&repo=PersonalCalorieTracker&bg_color=0D1117&border_color=30363D&border_radius=8&title_color=58A6FF&icon_color=58A6FF&text_color=C9D1D9&show_owner=false" alt="Nutrix AI" />
+  <img src="./assets/pin-calorie.svg" alt="Nutrix AI" />
 </a>
 
 <br/>
@@ -277,13 +277,13 @@ Delivery    : Spec-driven development with reviews before every merge
 
 <!-- ---------------- stats + languages (same height) ------------- -->
 <img
-  src="https://github-readme-stats.vercel.app/api?username=koushikroyal2005&show_icons=true&count_private=true&include_all_commits=true&hide_title=true&bg_color=0D1117&border_color=30363D&border_radius=8&title_color=58A6FF&icon_color=58A6FF&text_color=C9D1D9&ring_color=58A6FF&rank_icon=github&line_height=32&card_width=500"
+  src="./assets/stats.svg"
   alt="GitHub Stats"
   height="230"
 />
 &nbsp;&nbsp;
 <img
-  src="https://github-readme-stats.vercel.app/api/top-langs/?username=koushikroyal2005&layout=donut&langs_count=5&hide_title=true&bg_color=0D1117&border_color=30363D&border_radius=8&text_color=C9D1D9&card_width=300"
+  src="./assets/top-langs.svg"
   alt="Top Languages"
   height="230"
 />
@@ -292,7 +292,7 @@ Delivery    : Spec-driven development with reviews before every merge
 
 <!-- ----------------------------- streak ------------------------- -->
 <img
-  src="https://streak-stats.demolab.com/?user=koushikroyal2005&background=0D1117&border=30363D&stroke=30363D&ring=58A6FF&fire=58A6FF&currStreakNum=C9D1D9&sideNums=C9D1D9&currStreakLabel=58A6FF&sideLabels=8B949E&dates=8B949E&border_radius=8&hide_border=false"
+  src="./assets/streak.svg"
   alt="GitHub Streak"
   width="640"
 />
@@ -301,7 +301,7 @@ Delivery    : Spec-driven development with reviews before every merge
 
 <!-- ------------------------ contribution graph ------------------ -->
 <img
-  src="https://github-readme-activity-graph.vercel.app/graph?username=koushikroyal2005&bg_color=0D1117&color=8B949E&line=58A6FF&point=FFFFFF&area=true&area_color=58A6FF&hide_border=true&title_color=58A6FF"
+  src="./assets/activity-graph.svg"
   alt="Contribution graph"
   width="100%"
 />
