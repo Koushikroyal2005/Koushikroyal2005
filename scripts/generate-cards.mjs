@@ -79,9 +79,24 @@ async function main() {
       execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['ci', '--omit=dev', '--ignore-scripts'], { cwd: renderer, stdio: 'inherit', shell: process.platform === 'win32' });
     }
     const { default: axios } = await import(pathToFileURL(join(renderer, 'node_modules/axios/index.js')));
+    // GitHub restricts the stargazers connection. The renderer only needs its
+    // count, so request the scalar and restore the shape its handlers expect.
+    axios.interceptors.request.use(config => {
+      if (config.url === 'https://api.github.com/graphql' && config.data?.query) {
+        config.data.query = config.data.query.replace(/\bstargazers\s*\{\s*totalCount\s*\}/g, 'stargazerCount');
+      }
+      return config;
+    });
     axios.interceptors.response.use(response => {
-      if (response.data?.errors?.length) {
-        console.error('Renderer GitHub API errors:', JSON.stringify(response.data.errors.map(e => ({ type: e.type, message: e.message, path: e.path }))));
+      function restoreCounts(value) {
+        if (!value || typeof value !== 'object') return;
+        if (Number.isInteger(value.stargazerCount)) value.stargazers = { totalCount: value.stargazerCount };
+        for (const child of Object.values(value)) restoreCounts(child);
+      }
+      restoreCounts(response.data?.data);
+      const errors = response.data?.errors?.filter(e => !(e.type === 'NOT_FOUND' && e.path?.[0] === 'organization' && response.data?.data?.user));
+      if (errors?.length) {
+        console.error('Renderer GitHub API errors:', JSON.stringify(errors.map(e => ({ type: e.type, message: e.message, path: e.path }))));
       }
       return response;
     });
