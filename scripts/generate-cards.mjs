@@ -52,6 +52,24 @@ async function main() {
     return;
   }
   if (!process.env.PAT_1) throw new Error('PAT_1 is required; use STATS_TOKEN or github.token in Actions');
+  // Surface GitHub's actual authorization error instead of the renderer's generic
+  // "Repository Not found" card. Never log tokens or request headers.
+  const pin = new URL(sources['pin-oeguard']).searchParams;
+  const probe = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    signal: AbortSignal.timeout(30000),
+    headers: { Authorization: `Bearer ${process.env.PAT_1}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query: 'query($login:String!,$repo:String!){viewer{login} user(login:$login){repository(name:$repo){nameWithOwner isPrivate}}}',
+      variables: { login: pin.get('username'), repo: pin.get('repo') },
+    }),
+  });
+  const access = await probe.json();
+  if (!probe.ok || !access.data?.user?.repository || access.errors?.length) {
+    console.error('OEguard API access check:', JSON.stringify({ status: probe.status, viewer: access.data?.viewer?.login, errors: access.errors?.map(e => ({ type: e.type, message: e.message })), message: access.message }));
+    throw new Error('OEguard API access check failed; all existing assets preserved');
+  }
+  console.log(`OEguard API access confirmed for ${access.data.viewer.login}`);
   const temporary = !process.env.CARD_RENDERER_DIR;
   const renderer = temporary ? join(await mkdtemp(join(tmpdir(), 'profile-cards-')), 'renderer') : resolve(process.env.CARD_RENDERER_DIR);
   let failures = 0;
